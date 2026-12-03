@@ -67,15 +67,33 @@ const DEFAULT_WEIGHT: Weight = { priority: 0.5, changeFrequency: 'monthly' };
  * Omission is deliberate and safe: `lastModified` is optional in the protocol,
  * and no date is better than a wrong one. A page added later simply has no
  * entry here until someone sets one, which never blocks it from being listed.
+ *
+ * THESE HAVE TO BE MAINTAINED BY HAND, AND THEY HAD DRIFTED. Nothing checks
+ * them, so a content change that forgets this file leaves the page advertised
+ * as older than it is — which is worse than useless when the point of a
+ * resubmission is "these pages changed, come back". Google honours `lastmod`
+ * only while it is consistently accurate and drops the field wholesale once it
+ * is not, so one wrong date devalues the other seven. The date a page's
+ * content last changed is `git log -1 -- content/pages/<page>.ts`.
+ *
+ * PRIMARY CONTENT ONLY — do not bump a page because boilerplate around it
+ * moved. content/site.ts changed on 2026-11-24 and the footer renders on every
+ * route, so technically every page's HTML changed that day; the pages below
+ * still carry their own dates, because a nav link is not what the page is
+ * about. Dating every route to the same day on a footer edit is exactly the
+ * pattern that makes a crawler stop believing the field.
  */
 const LAST_MODIFIED: Record<string, string> = {
-  '/': '2026-11-19',
-  '/early-bird': '2026-11-19',
+  // 2026-11-24, the product launch (8baec1b): the hero CTA, the membership
+  // copy and the live purchase buttons.
+  '/': '2026-11-24',
+  '/early-bird': '2026-11-24',
   '/faq': '2026-11-19',
   '/press': '2026-11-19',
   '/privacy': '2026-11-19',
   '/terms': '2026-11-19',
-  '/contact': '2026-11-12',
+  // 2026-11-18 (ecaa30b). Read 2026-11-12 until the dates were audited.
+  '/contact': '2026-11-18',
   '/gift-cards': '2026-11-24',
 };
 

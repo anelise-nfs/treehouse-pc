@@ -41,8 +41,21 @@ export default function robots(): MetadataRoute.Robots {
       },
     ],
     sitemap: `${siteUrl}/sitemap.xml`,
-    // www is canonical. Non-standard and ignored by Google, but honoured by
-    // some crawlers, and it costs one line to state the preference.
+    // THE APEX IS CANONICAL, which is what `siteUrl` holds — see lib/site.ts,
+    // where that decision and its fallback are documented. Non-standard and
+    // ignored by Google, but honoured by some crawlers, and it costs one line
+    // to state the preference.
+    //
+    // This comment read "www is canonical" until 2026-12-03, contradicting
+    // both lib/site.ts and the value the line beneath it actually emits. The
+    // code was always right; only the comment was wrong. Worth knowing, because
+    // a reader who believed it would have "fixed" the canonical host backwards,
+    // and www and the apex are different origins to a crawler.
+    //
+    // Caveat on the format: `Host` conventionally takes a bare hostname, and
+    // this emits the full origin with its scheme. Left as-is rather than
+    // changed alongside a comment fix — it is a behaviour change, and the
+    // directive is advisory to begin with.
     host: siteUrl,
   };
 }
