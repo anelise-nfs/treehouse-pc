@@ -1,4 +1,5 @@
 import type { BandColor, DropInSectionBlock, PriceBadge } from '@/types/content';
+import { CtaLink } from '@/components/CtaLink';
 import { PortableText } from '@/components/PortableText';
 import { SectionTitleBar } from '@/components/SectionTitleBar';
 import { CONTENT_INSET } from '@/components/layout';
@@ -49,14 +50,30 @@ const RING: Record<BandColor, string> = {
  * price does not stretch one out of line with its neighbours.
  */
 function Badge({ badge }: { badge: PriceBadge }) {
+  // A label with an authored line break ('5\npunches') is a two-line block,
+  // and gets set like one: --leading-display rather than --leading-heading so
+  // the two lines hold together as a single label, and a little extra room
+  // underneath so the price below reads as separate from it. Single-line
+  // labels — every drop-in badge — keep the original spacing.
+  const stacked = badge.label.includes('\n');
+
   return (
     <div
       className={`mx-auto flex aspect-square w-full max-w-52 flex-col items-center justify-center gap-1 rounded-full border-4 px-6 text-center sm:max-w-64 ${RING[badge.labelColor]}`}
     >
       {/* --text-script-badge, not the subsection size: at 43px the longer
           labels run to the curve inside a 256px circle. Still at the 28px
-          script floor on mobile. */}
-      <p className="font-script text-[length:var(--text-script-badge)] leading-[var(--leading-heading)]">
+          script floor on mobile.
+
+          whitespace-pre-line so a newline authored in the label is a line
+          break: the punch cards set '5\npunches' so all three circles break in
+          the same place whatever their width. Labels without one ('little
+          kid') wrap exactly as before. */}
+      <p
+        className={`whitespace-pre-line font-script text-[length:var(--text-script-badge)] ${
+          stacked ? 'mb-2 leading-[var(--leading-display)]' : 'leading-[var(--leading-heading)]'
+        }`}
+      >
         {badge.label}
       </p>
 
@@ -74,17 +91,30 @@ function Badge({ badge }: { badge: PriceBadge }) {
 }
 
 /**
- * Drop-in pricing: title bar, three price badges, and the copy explaining how
- * walk-ins and timed entry work.
+ * A priced product section — drop-in play and play punch cards — in the same
+ * order as the membership section, so the three read as one pattern:
  *
- * The title bar is left-aligned here where the membership section's is right —
- * the only difference between the two, which is why it is a shared component.
+ *   title bar
+ *   the copy, then an optional row of section-level buttons
+ *   the price circles, each with its own buy buttons
+ *   the fine print
+ *
+ * The copy used to come after the circles. Putting it first matches the
+ * memberships' "what this is, what to do about it, what it costs" order, and
+ * means the prices are the last thing read before the next section.
+ *
+ * Spacing follows MembershipSection step for step: --spacing-block under the
+ * title bar, --spacing-gutter between the copy and its buttons,
+ * --spacing-section above the prices, --spacing-gutter above the fine print.
  */
 export function DropInSection({
   title,
   titleBandColor,
+  titleAlign = 'left',
   badges,
   body,
+  cta,
+  secondaryCta,
   footnote,
   decorations,
   anchorId,
@@ -93,27 +123,61 @@ export function DropInSection({
     <section id={anchorId} data-reveal
       className="relative my-[var(--spacing-section)]">
       <DecorationLayer decorations={decorations} />
-      <SectionTitleBar title={title} color={titleBandColor} align="left" />
+      <SectionTitleBar title={title} color={titleBandColor} align={titleAlign} />
 
       <div className={`container-page ${CONTENT_INSET} mt-[var(--spacing-block)]`}>
+        {/* Same wrapper and type as the membership intro: the prose measure,
+            centred, with space-y doing the spacing because the portable text
+            renderer sets no margins of its own. */}
+        <div className="measure mx-auto space-y-[var(--spacing-gutter)] text-center">
+          <PortableText
+            blocks={body}
+            className="font-serif text-[length:var(--text-lead)] text-ink"
+          />
+
+          {/* The section's own buttons, as opposed to each product's. Both
+              optional; with neither there is no row, not an empty one. */}
+          {cta || secondaryCta ? (
+            <p>
+              <span className="inline-flex flex-wrap items-center justify-center gap-[var(--spacing-gutter)]">
+                {cta ? <CtaLink link={cta} /> : null}
+                {secondaryCta ? <CtaLink link={secondaryCta} /> : null}
+              </span>
+            </p>
+          ) : null}
+        </div>
+
         {/* auto-fit, not a breakpoint: the label is script, which floors at 28px
             (ARCHITECTURE.md -> Typography roles), so a circle under ~13rem clips
             its own text. Fixing a column count at `sm` did exactly that between
             640 and ~1000px. This never produces a circle too small for its
             label — 1 across on a phone, 2 on a tablet, 3 once there is room. */}
-        <div className="grid gap-[var(--spacing-block)] grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]">
+        <div className="mt-[var(--spacing-section)] grid gap-[var(--spacing-block)] grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]">
+          {/* The button sits under the circle, on linen, not inside it — the
+              same arrangement as the membership tier cards, and for the same
+              reason: the outline button's 6.38:1 is measured against linen.
+              Without ctas the wrapper is just the circle.
+
+              Buttons stack at the circle's own width rather than sitting side
+              by side: two pills do not fit across a 13rem cell. */}
           {badges.map((badge) => (
-            <Badge key={badge._key} badge={badge} />
+            <div key={badge._key} className="flex flex-col items-center gap-3">
+              <Badge badge={badge} />
+              {badge.ctas && badge.ctas.length > 0 ? (
+                <div className="flex w-full max-w-52 flex-col gap-3 sm:max-w-64">
+                  {badge.ctas.map((link) => (
+                    <CtaLink key={link.checkout?.triggerId ?? link.label} link={link} className="w-full" />
+                  ))}
+                </div>
+              ) : null}
+            </div>
           ))}
         </div>
 
-        <PortableText
-          blocks={body}
-          className="measure mx-auto mt-[var(--spacing-section)] text-center font-serif text-[length:var(--text-lead)] text-ink"
-        />
-
+        {/* The fine print under the prices, where the membership section puts
+            its billing footnote. */}
         {footnote ? (
-          <p className="measure mx-auto mt-[var(--spacing-block)] text-center font-sans text-[length:var(--text-ui)] text-ink-soft">
+          <p className="measure mx-auto mt-[var(--spacing-gutter)] text-center font-sans text-[length:var(--text-ui)] text-ink-soft">
             {footnote}
           </p>
         ) : null}

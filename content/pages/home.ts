@@ -2,12 +2,13 @@ import type { Page } from '@/types/content';
 import { parkCity } from '../location';
 import { pt } from '../_portableText';
 import {
-  becomeAFoundingMember,
   foundingMembershipSection,
   foundingPitch,
-  learnMore,
+  giftAMembership,
+  membershipBenefits,
 } from '../shared/foundingMembership';
 import { dropInBadges } from '../dropIn';
+import { punchCardBadges } from '../punchCards';
 
 /**
  * Launch homepage. Copy is verbatim from to_start.png except where marked
@@ -196,48 +197,65 @@ export const homePage: Page = {
       anchorId: 'how-it-works',
       accent: 'rainbow',
     },
-    {
-      // Lifted out of the membership section's own intro so it sits directly
-      // under the 'how it works' band, where it now introduces everything
-      // below rather than just the prices — and so that band is no longer a
-      // bare heading running straight into a second heading.
-      //
-      // A block of its own rather than the band's `body` field: SectionBand
-      // renders body copy in white at --text-body, which on flamingo is
-      // 3.11:1 against a 4.5:1 requirement. Nothing uses that field today, so
-      // the trap is latent; on the page background this is ink on linen at
-      // 16.78:1. See ARCHITECTURE.md -> Color rule.
-      //
-      // No doodle: the band above carries two and the membership section below
-      // carries its own.
-      _key: 'membership-intro',
-      _type: 'richText',
-      align: 'center',
-      content: pt(foundingPitch),
-    },
+    // The 'how it works' band runs straight into the membership title bar. The
+    // founding-member pitch that used to sit between them now opens that
+    // section's intro paragraph. If copy is ever wanted back here, keep
+    // it a richText block on the page background, not the band's `body` field:
+    // SectionBand sets body copy in white at --text-body, which on flamingo is
+    // 3.11:1 against a 4.5:1 requirement. See ARCHITECTURE.md -> Color rule.
     foundingMembershipSection('early-bird-membership', {
       title: 'early bird memberships',
       titleBandColor: 'tangerine',
       anchorId: 'memberships',
-      // The scarcity and the rate lock, which the standing pitch above does not
-      // carry. A plain paragraph, not the `notice` callout /early-bird uses:
-      // this is ink on the page background at any size, where that one is ocean
-      // and depends on its own type size to stay legal.
+      // Who a founding member is, then the scarcity and the rate lock, as one
+      // paragraph. The first sentence used to stand alone under the 'how it
+      // works' band; it moved in here so the band leads straight into this
+      // section's title bar.
+      //
+      // A plain paragraph, not the `notice` callout /early-bird uses: this is
+      // ink on the page background at any size, where that one is ocean and
+      // depends on its own type size to stay legal.
       intro: pt(
-        'Early Bird memberships are on sale now in limited quantities and will sell out quickly. Buy now to lock in your early bird rate for three years!',
+        `${foundingPitch} Early Bird memberships are on sale now in limited quantities and will sell out quickly. Buy now to lock in your early bird rate for three years!`,
       ),
-      // The purchase takes the solid slot and 'learn more' the outline one:
-      // the button that leads to a purchase should not be the quieter of the
-      // two. 'learn more' goes to /early-bird, which carries the perks in full
-      // and the membership agreement.
-      cta: becomeAFoundingMember,
-      secondaryCta: learnMore,
+      // 'membership benefits' leads, to /early-bird, which carries the perks in full and
+      // the membership agreement; the tier cards below already sell each
+      // membership directly. 'gift a membership' opens ROLLER on the
+      // membership-priced gift cards.
+      cta: membershipBenefits,
+      secondaryCta: giftAMembership,
+      // The perk lists live on /early-bird only, where 'membership benefits' leads; the
+      // homepage section ends at the prices.
+      showPerks: false,
     }),
+    {
+      // Visits bought ahead, between memberships and drop-in: the middle
+      // commitment sits in the middle. The same block as drop-in, so the price
+      // circles match, with a purchase button per age under each.
+      //
+      // Title bar on the left, alternating with the memberships' right above
+      // and drop-in's right below. Ocean, which no other title bar uses; white
+      // on ocean is 3.56:1, which the bar's fixed 24px clears as large text
+      // (see SectionTitleBar).
+      _key: 'punch-cards',
+      _type: 'dropInSection',
+      anchorId: 'punch-cards',
+      title: 'play punch cards',
+      titleBandColor: 'ocean',
+      badges: punchCardBadges,
+      // Client-approved copy. Claims nothing about expiry or sharing between
+      // kids; those terms are not on the site.
+      body: pt(
+        'Planning to be a regular? Buy your visits up front and use a punch each time you come to play.',
+      ),
+    },
     {
       _key: 'drop-in',
       _type: 'dropInSection',
       title: 'drop-in play',
       titleBandColor: 'lime',
+      // Right, now that punch cards sit above with its bar on the left.
+      titleAlign: 'right',
       badges: dropInBadges,
       body: pt(
         "Most days, you can just walk right in — no planning required. On our busiest days (think holidays, powder days, and peak tourist weeks), we use timed entry to keep things comfortable and never overcrowded, so you'll reserve an entry time in advance. We'll always make it easy to know before you go.",

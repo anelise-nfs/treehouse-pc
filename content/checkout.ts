@@ -56,6 +56,17 @@ export const EARLY_BIRD_SECTION = 'Early Bird Membership';
 export const GIFT_CARD_SECTION = 'Gift Card';
 
 /**
+ * The membership-priced gift cards, which the homepage's 'gift a membership'
+ * button opens.
+ *
+ * THE EXCLAMATION MARK IS PART OF THE NAME. Like the two above, this matches
+ * the section's name in the client's Products tab character for character —
+ * drop the '!' to match our lowercase button label and the overlay opens on
+ * the store's default view instead of the gift memberships.
+ */
+export const GIFT_MEMBERSHIP_SECTION = 'Gift a Membership!';
+
+/**
  * One ROLLER product per founding tier. Keyed by the tier it sells rather than
  * listed positionally, so a reordering of the cards cannot shuffle the prices
  * people are charged.
@@ -64,4 +75,18 @@ export const rollerProductIds = {
   oneKid: '29704',
   twoKids: '29693',
   threePlusKids: '29698',
+} as const;
+
+/**
+ * Play punch cards: one ROLLER product per size per age, keyed rather than
+ * listed for the same reason as the tiers above. ROLLER names these 'Little
+ * Kid (3 & Under)' and 'Big Kid (4+)'; the site labels them by age alone.
+ *
+ * The ids do not run in size order (35118, 35116, 35120 for the little-kid
+ * cards), so check each against its product name rather than the sequence.
+ */
+export const rollerPunchCardIds = {
+  fivePunch: { littleKid: '35118', bigKid: '35108' },
+  tenPunch: { littleKid: '35116', bigKid: '35122' },
+  twentyPunch: { littleKid: '35120', bigKid: '35124' },
 } as const;
