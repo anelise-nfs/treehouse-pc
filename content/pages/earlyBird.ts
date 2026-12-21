@@ -4,6 +4,7 @@ import { pt } from '../_portableText';
 import {
   becomeAFoundingMember,
   foundingMembershipSection,
+  giftAMembership,
   membershipAgreement,
 } from '../shared/foundingMembership';
 
@@ -82,8 +83,12 @@ export const earlyBirdPage: Page = {
       // copy of the 'join now' buttons below: this is for someone sold on the
       // pitch, those are for someone who has picked a size.
       //
-      // No secondaryCta. The homepage's lead button, 'membership benefits', links here.
+      // 'gift a membership' beside it, outlined: the same constant the
+      // homepage uses, so both pages open the same ROLLER section. Its
+      // triggerId repeats across the two pages, which is correct — one action,
+      // one analytics series, and ids only need to be unique within a page.
       cta: becomeAFoundingMember,
+      secondaryCta: giftAMembership,
     }),
     {
       _key: 'render',

@@ -44,13 +44,13 @@ export const membershipBenefits: Link = {
 };
 
 /**
- * Opens ROLLER's overlay on the membership-priced gift cards. Outline, beside
- * 'membership benefits'.
+ * Opens ROLLER's overlay on the membership-priced gift cards. Outline, in the
+ * secondary slot on both pages: beside 'membership benefits' on the homepage
+ * and 'become a founding member' on /early-bird.
  *
  * Its own section rather than the general 'Gift Card' one the /gift-cards page
  * opens: someone giving a membership should land on the memberships, not on a
- * list of dollar amounts. See GIFT_MEMBERSHIP_SECTION, which is still a
- * placeholder.
+ * list of dollar amounts. See GIFT_MEMBERSHIP_SECTION for the exact name.
  */
 export const giftAMembership: Link = {
   label: 'gift a membership',
@@ -193,9 +193,9 @@ export interface FoundingMembershipOptions {
   anchorId?: string;
   /**
    * The buttons under the intro copy, passed per page rather than fixed here:
-   * the homepage shows 'membership benefits' and 'gift a membership', and /early-bird
-   * shows neither — one would link to the page you are already on and the
-   * other to a purchase its own tier cards already offer.
+   * the homepage shows 'membership benefits' and 'gift a membership', and
+   * /early-bird shows 'become a founding member' and 'gift a membership'. The
+   * benefits button stays off /early-bird because it links to that page.
    *
    * Both optional, and the section renders no button row at all when neither
    * is given.
