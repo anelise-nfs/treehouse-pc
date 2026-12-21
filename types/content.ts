@@ -675,10 +675,16 @@ export interface MembershipSectionBlock extends BlockBase, Decorated {
    * styling difference between a primary and a secondary action is the point.
    */
   secondaryCta?: Link;
-  /** Heading over `perks` — the founding-exclusive list ('early birds get:'). */
-  perksTitle: string;
+  /**
+   * Heading over `perks` — the founding-exclusive list ('early birds get:').
+   *
+   * Optional, like the member list below: the homepage leaves both out and
+   * sends people to /early-bird for them, so the section there ends at the
+   * prices. Rendered only when both the title and a non-empty list are present.
+   */
+  perksTitle?: string;
   /** Perks a founding member gets and a later member does not. */
-  perks: MembershipPerk[];
+  perks?: MembershipPerk[];
   /**
    * A second, separate perk list: what every membership includes, founding or
    * not ('all members will enjoy'). Kept distinct from `perks` rather than
@@ -712,18 +718,43 @@ export interface DropInSectionBlock extends BlockBase, Decorated {
   _type: 'dropInSection';
   title: string;
   titleBandColor: BandColor;
+  /**
+   * Which edge the title bar's label sits against. Defaults to 'left', which
+   * is what drop-in play has always used. Exposed so a second section built
+   * from this block — the punch cards — can alternate with the one above it,
+   * the way the membership section (right) and drop-in (left) already do.
+   */
+  titleAlign?: 'left' | 'right';
+  /**
+   * How the price circles are drawn. Defaults to 'outline' — a coloured ring
+   * on linen, which drop-in play uses. 'filled' inverts it: the colour fills
+   * the circle and the text takes that fill's --color-on-* pairing. Punch
+   * cards use it so the two sections read as related but distinct.
+   */
+  badgeStyle?: BadgeStyle;
   badges: PriceBadge[];
+  /** The section's copy, above the prices — the same slot as the membership intro. */
   body: PortableTextBlock[];
-  /** Smaller closing line, set in sans below the body. */
+  /**
+   * Section-level buttons under the copy, matching the membership section's
+   * pair. Distinct from each badge's own `ctas`, which buy that one product.
+   * Both optional; with neither, no button row renders.
+   */
+  cta?: Link;
+  secondaryCta?: Link;
+  /** Smaller fine print, set in sans below the prices. */
   footnote?: string;
 }
+
+export type BadgeStyle = 'outline' | 'filled';
 
 export interface PriceBadge {
   _key: string;
   label: string;
   /**
    * A display string, not a number. Drop-in pricing has no arithmetic
-   * relationship to anything — '$28', 'free with sibling'.
+   * relationship to anything — '$28', 'free with sibling'. A punch card sold
+   * at two rates carries both, '$125 / $150', with `note` saying which is which.
    */
   price: string;
   /**
@@ -741,6 +772,13 @@ export interface PriceBadge {
    * for a field that costs nothing — delete it and them together.
    */
   priceColor?: BandColor;
+  /**
+   * Purchase buttons under the circle, stacked. Optional: drop-in badges have
+   * nothing to buy ahead of time and render without any; each punch card
+   * carries one per ROLLER product it is sold as, in the same order as the
+   * prices in its `price`.
+   */
+  ctas?: Link[];
 }
 
 

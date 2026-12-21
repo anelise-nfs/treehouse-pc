@@ -17,7 +17,7 @@ import type {
   MembershipSectionBlock,
   PortableTextBlock,
 } from '@/types/content';
-import { EARLY_BIRD_SECTION, rollerCheckout } from '../checkout';
+import { EARLY_BIRD_SECTION, GIFT_MEMBERSHIP_SECTION, rollerCheckout } from '../checkout';
 import { foundingTiers } from '../pricing';
 
 /**
@@ -27,14 +27,40 @@ import { foundingTiers } from '../pricing';
  * thing that gets changed in one place and forgotten in the other, and because
  * the pair is part of the shared section rather than of either page.
  *
- * Outline, not solid: this sits beside the purchase button below, which takes
- * the solid treatment. The two never carry the same weight, and the button that
- * sells something should not be the quieter one.
+ * Solid: on the homepage this now leads the pair, beside 'gift a membership'.
+ * It took the solid slot when 'become a founding member' left the homepage —
+ * the tier cards directly below already sell each membership with their own
+ * 'join now', so the section's lead button points to the full details instead.
+ *
+ * Labelled 'membership benefits' rather than the generic 'learn more' it
+ * started as, so it says what is on the other side: the perk lists, which the
+ * homepage no longer shows itself.
  */
-export const learnMore: Link = {
-  label: 'learn more',
+export const membershipBenefits: Link = {
+  label: 'membership benefits',
   kind: 'internal',
   href: '/early-bird',
+  variant: 'solid-ocean',
+};
+
+/**
+ * Opens ROLLER's overlay on the membership-priced gift cards. Outline, beside
+ * 'membership benefits'.
+ *
+ * Its own section rather than the general 'Gift Card' one the /gift-cards page
+ * opens: someone giving a membership should land on the memberships, not on a
+ * list of dollar amounts. See GIFT_MEMBERSHIP_SECTION, which is still a
+ * placeholder.
+ */
+export const giftAMembership: Link = {
+  label: 'gift a membership',
+  kind: 'checkout',
+  href: rollerCheckout.checkoutUrl,
+  checkout: {
+    section: GIFT_MEMBERSHIP_SECTION,
+    triggerId: 'checkout-gift-membership',
+    ariaLabel: 'Gift a membership — open the Treehouse membership gift store',
+  },
   variant: 'outline-ocean',
 };
 
@@ -82,9 +108,9 @@ export const membershipAgreement: Link = {
 };
 
 /**
- * The homepage's standing description of a founding member, and the whole of
- * its membership intro — the prices below it carry their own purchase buttons,
- * so nothing here has to announce that there is something to buy.
+ * The homepage's standing description of a founding member. Opens the
+ * membership section's intro paragraph there, ahead of the sale-status
+ * sentences.
  */
 export const foundingPitch =
   "Founding Members (aka early birds) are the families who believe in what we're building — and we're making it worth your while.";
@@ -167,7 +193,7 @@ export interface FoundingMembershipOptions {
   anchorId?: string;
   /**
    * The buttons under the intro copy, passed per page rather than fixed here:
-   * the homepage shows 'be an early bird' and 'learn more', and /early-bird
+   * the homepage shows 'membership benefits' and 'gift a membership', and /early-bird
    * shows neither — one would link to the page you are already on and the
    * other to a purchase its own tier cards already offer.
    *
@@ -178,6 +204,12 @@ export interface FoundingMembershipOptions {
   secondaryCta?: Link;
   /** The agreement link under the billing footnote; /early-bird only. */
   tiersFootnoteLink?: Link;
+  /**
+   * Whether to show the two perk lists ('early birds get:' and 'all members
+   * will enjoy'). Defaults to true; the homepage turns them off and leaves
+   * them to /early-bird, which its 'membership benefits' button leads to.
+   */
+  showPerks?: boolean;
 }
 
 export function foundingMembershipSection(
@@ -192,6 +224,7 @@ export function foundingMembershipSection(
     cta,
     secondaryCta,
     tiersFootnoteLink,
+    showPerks = true,
   }: FoundingMembershipOptions,
 ): MembershipSectionBlock {
   return {
@@ -205,10 +238,14 @@ export function foundingMembershipSection(
     ...(notice ? { notice } : {}),
     ...(cta ? { cta } : {}),
     ...(secondaryCta ? { secondaryCta } : {}),
-    perksTitle: foundingPerksTitle,
-    perks: foundingPerks,
-    memberPerksTitle: allMemberPerksTitle,
-    memberPerks: allMemberPerks,
+    ...(showPerks
+      ? {
+          perksTitle: foundingPerksTitle,
+          perks: foundingPerks,
+          memberPerksTitle: allMemberPerksTitle,
+          memberPerks: allMemberPerks,
+        }
+      : {}),
     ...(decorations ? { decorations } : {}),
     ...(anchorId ? { anchorId } : {}),
   };

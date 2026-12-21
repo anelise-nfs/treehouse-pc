@@ -360,18 +360,28 @@ export function MembershipSection({
 
         {/* --spacing-section above the first list, which is the structural break
             between what it costs and what you get; --spacing-block between the
-            two lists, which are peers and belong together. */}
-        <PerkGroup
-          title={perksTitle}
-          perks={perks}
-          className="mt-[var(--spacing-section)]"
-        />
+            two lists, which are peers and belong together.
+
+            Both optional: the homepage omits them and the section ends at the
+            prices. The member list takes the section gap instead when it is
+            the only one, so it never sits a block's width under the footnote. */}
+        {perksTitle && perks && perks.length > 0 ? (
+          <PerkGroup
+            title={perksTitle}
+            perks={perks}
+            className="mt-[var(--spacing-section)]"
+          />
+        ) : null}
 
         {memberPerksTitle && memberPerks && memberPerks.length > 0 ? (
           <PerkGroup
             title={memberPerksTitle}
             perks={memberPerks}
-            className="mt-[var(--spacing-block)]"
+            className={
+              perksTitle && perks && perks.length > 0
+                ? 'mt-[var(--spacing-block)]'
+                : 'mt-[var(--spacing-section)]'
+            }
           />
         ) : null}
       </div>

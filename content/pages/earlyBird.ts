@@ -82,7 +82,7 @@ export const earlyBirdPage: Page = {
       // copy of the 'join now' buttons below: this is for someone sold on the
       // pitch, those are for someone who has picked a size.
       //
-      // No secondaryCta. The lesser slot is 'learn more', which links here.
+      // No secondaryCta. The homepage's lead button, 'membership benefits', links here.
       cta: becomeAFoundingMember,
     }),
     {
