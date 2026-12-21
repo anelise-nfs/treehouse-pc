@@ -242,6 +242,11 @@ export const homePage: Page = {
       anchorId: 'punch-cards',
       title: 'play punch cards',
       titleBandColor: 'ocean',
+      // Filled circles, where drop-in below uses outlined ones: the client
+      // wanted the two sets of prices related but distinct. White text in all
+      // three; on the ocean circle that is legal only at the current type
+      // sizes. See FILL in components/blocks/DropInSection.tsx.
+      badgeStyle: 'filled',
       badges: punchCardBadges,
       // Client-approved copy. Claims nothing about expiry or sharing between
       // kids; those terms are not on the site.

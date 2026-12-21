@@ -72,9 +72,12 @@ function punchCard(
  * Play punch cards, rendered as the same outlined price circles as drop-in
  * play.
  *
- * Ring colours are tangerine, pine and ocean — the three measured to clear the
- * 3:1 large-text bar for the script label on linen (4.50, 6.42 and 3.44:1).
- * See the Badge note in components/blocks/DropInSection.tsx.
+ * Fill colours are tangerine, pine and ocean. The homepage draws these as
+ * filled circles with white text in all three: tangerine 4.67:1 and pine
+ * 6.66:1 pass at any size; ocean 3.56:1 passes only because the label (28px+)
+ * and price (24px+) are large text. Do not add a `note` here — the filled
+ * circle will not render it, since 15px white on ocean would fail. See FILL in
+ * components/blocks/DropInSection.tsx.
  *
  * `note` is left off until the terms (expiry, sharing between kids) are
  * confirmed; a marketing page is not where to invent them.

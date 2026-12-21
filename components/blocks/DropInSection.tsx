@@ -1,4 +1,4 @@
-import type { BandColor, DropInSectionBlock, PriceBadge } from '@/types/content';
+import type { BadgeStyle, BandColor, DropInSectionBlock, PriceBadge } from '@/types/content';
 import { CtaLink } from '@/components/CtaLink';
 import { PortableText } from '@/components/PortableText';
 import { SectionTitleBar } from '@/components/SectionTitleBar';
@@ -26,6 +26,42 @@ const RING: Record<BandColor, string> = {
 };
 
 /**
+ * Fill and text colour per badge, for the filled style — the inverse of RING.
+ *
+ * Text takes the fill's --color-on-* pairing, which holds at any size (see
+ * ARCHITECTURE.md -> Color rule) — with ONE EXCEPTION, ocean, below.
+ *
+ * OCEAN IS WHITE, AND THE TYPE SIZE IS WHAT MAKES THAT LEGAL. Its token pairing
+ * is ink (4.88:1), but the client wanted all three punch cards in white, and
+ * white on ocean is 3.56:1: a pass against WCAG's 3:1 large-text bar and a
+ * fail against the 4.5:1 normal text needs. It clears only because everything
+ * a filled circle shows is large — the script label floors at 28px
+ * (--text-script-badge) and the price at 24px (--text-h2). Shrink either below
+ * 24px and the ocean circle fails. That is also why a filled circle does not
+ * render `note`, which is 15px; see Badge.
+ *
+ * Tangerine (4.67:1) and pine (6.66:1) are white by their own tokens and pass
+ * at any size. The membership tier cards make the same white-on-ocean
+ * trade for their prices, under the same size rule.
+ *
+ * The border matches the fill, so a filled circle is exactly the size of an
+ * outlined one and the two styles line up if they ever share a row.
+ */
+const FILL: Record<BandColor, string> = {
+  pine: 'border-pine bg-pine text-on-pine',
+  mint: 'border-mint bg-mint text-on-mint',
+  tangerine: 'border-tangerine bg-tangerine text-on-tangerine',
+  flamingo: 'border-flamingo bg-flamingo text-on-flamingo',
+  seafoam: 'border-seafoam bg-seafoam text-on-seafoam',
+  sunshine: 'border-sunshine bg-sunshine text-on-sunshine',
+  lime: 'border-lime bg-lime text-on-lime',
+  tomato: 'border-tomato bg-tomato text-on-tomato',
+  sky: 'border-sky bg-sky text-on-sky',
+  // White, not text-on-ocean: legal only while the text stays large. See above.
+  ocean: 'border-ocean bg-ocean text-white',
+};
+
+/**
  * One price badge: an outlined circle holding the label, its qualifier and the
  * price.
  *
@@ -48,8 +84,19 @@ const RING: Record<BandColor, string> = {
  *
  * aspect-square with centred content, so circles stay circles and a longer
  * price does not stretch one out of line with its neighbours.
+ *
+ * FILLED is the inverse, so punch cards read as a sibling of the drop-in
+ * prices rather than a copy of them: same circle, same type, the colour
+ * moved from the ring to the ground. Every line of text then takes the
+ * fill's colour pairing — see FILL — instead of ink and ink-soft.
+ *
+ * A filled circle never shows `note`. The note is 15px, and at that size
+ * white on ocean fails (3.56:1 against 4.5:1). Everything else in the circle is
+ * large text, which is the only reason the ocean fill passes at all.
  */
-function Badge({ badge }: { badge: PriceBadge }) {
+function Badge({ badge, variant }: { badge: PriceBadge; variant: BadgeStyle }) {
+  const filled = variant === 'filled';
+
   // A label with an authored line break ('5\npunches') is a two-line block,
   // and gets set like one: --leading-display rather than --leading-heading so
   // the two lines hold together as a single label, and a little extra room
@@ -59,7 +106,9 @@ function Badge({ badge }: { badge: PriceBadge }) {
 
   return (
     <div
-      className={`mx-auto flex aspect-square w-full max-w-52 flex-col items-center justify-center gap-1 rounded-full border-4 px-6 text-center sm:max-w-64 ${RING[badge.labelColor]}`}
+      className={`mx-auto flex aspect-square w-full max-w-52 flex-col items-center justify-center gap-1 rounded-full border-4 px-6 text-center sm:max-w-64 ${
+        filled ? FILL[badge.labelColor] : RING[badge.labelColor]
+      }`}
     >
       {/* --text-script-badge, not the subsection size: at 43px the longer
           labels run to the curve inside a 256px circle. Still at the 28px
@@ -77,13 +126,17 @@ function Badge({ badge }: { badge: PriceBadge }) {
         {badge.label}
       </p>
 
-      {badge.note ? (
+      {badge.note && !filled ? (
         <p className="font-sans text-[length:var(--text-ui)] leading-[1.35] text-ink-soft">
           {badge.note}
         </p>
       ) : null}
 
-      <p className="font-sans text-[length:var(--text-h2)] leading-[var(--leading-heading)] text-ink">
+      <p
+        className={`font-sans text-[length:var(--text-h2)] leading-[var(--leading-heading)] ${
+          filled ? '' : 'text-ink'
+        }`}
+      >
         {badge.price}
       </p>
     </div>
@@ -111,6 +164,7 @@ export function DropInSection({
   title,
   titleBandColor,
   titleAlign = 'left',
+  badgeStyle = 'outline',
   badges,
   body,
   cta,
@@ -162,7 +216,7 @@ export function DropInSection({
               by side: two pills do not fit across a 13rem cell. */}
           {badges.map((badge) => (
             <div key={badge._key} className="flex flex-col items-center gap-3">
-              <Badge badge={badge} />
+              <Badge badge={badge} variant={badgeStyle} />
               {badge.ctas && badge.ctas.length > 0 ? (
                 <div className="flex w-full max-w-52 flex-col gap-3 sm:max-w-64">
                   {badge.ctas.map((link) => (

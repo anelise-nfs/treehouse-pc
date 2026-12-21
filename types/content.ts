@@ -725,6 +725,13 @@ export interface DropInSectionBlock extends BlockBase, Decorated {
    * the way the membership section (right) and drop-in (left) already do.
    */
   titleAlign?: 'left' | 'right';
+  /**
+   * How the price circles are drawn. Defaults to 'outline' — a coloured ring
+   * on linen, which drop-in play uses. 'filled' inverts it: the colour fills
+   * the circle and the text takes that fill's --color-on-* pairing. Punch
+   * cards use it so the two sections read as related but distinct.
+   */
+  badgeStyle?: BadgeStyle;
   badges: PriceBadge[];
   /** The section's copy, above the prices — the same slot as the membership intro. */
   body: PortableTextBlock[];
@@ -738,6 +745,8 @@ export interface DropInSectionBlock extends BlockBase, Decorated {
   /** Smaller fine print, set in sans below the prices. */
   footnote?: string;
 }
+
+export type BadgeStyle = 'outline' | 'filled';
 
 export interface PriceBadge {
   _key: string;
